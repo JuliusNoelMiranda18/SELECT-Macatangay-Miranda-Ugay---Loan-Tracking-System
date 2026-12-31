@@ -7,14 +7,17 @@ CREATE TABLE person (
     -- not all may have a middle name
     middle_name  VARCHAR(50),
     last_name VARCHAR(50) NOT NULL,
-    -- todo: how to make only one is_user that is true?
     is_user BOOLEAN DEFAULT FALSE NOT NULL,
     CONSTRAINT person_pk primary key (person_id)
 );
 
+-- in index, unique also enforces that no two rows share the value. we can use to ensure only one user has is_user = true
+CREATE UNIQUE INDEX one_user_uq ON person (is_user)
+WHERE is_user = true;
+
 -- 2. GROUP TABLE
 CREATE TABLE person_group (
-    --Changed from GROUP to PERSON GROUP because GROUP is a reserved word
+    -- changed from GROUP to PERSON GROUP because GROUP is a reserved word
     person_group_id UUID DEFAULT gen_random_uuid(),
     person_group_name VARCHAR(50) NOT NULL,
 
@@ -192,5 +195,3 @@ CREATE TABLE payment_proof (
     -- not in eerd: if we delete the payment, the proof also get deleted
         ON DELETE CASCADE
 );
-
--- todo: trigger so only group entries go in group_entry, same for installment (to show the disjoint of both)
