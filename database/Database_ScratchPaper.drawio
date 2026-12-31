@@ -1,6 +1,6 @@
 <mxfile host="Electron">
   <diagram name="Page-1" id="BUB7xn1w3yAp7QxKSbAn">
-    <mxGraphModel dx="898" dy="-499" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+    <mxGraphModel dx="979" dy="-445" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -1983,7 +1983,7 @@
             <mxRectangle height="30" width="30" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="U34Y8SO8Cx28MhSLIzbz-1943" parent="U34Y8SO8Cx28MhSLIzbz-1941" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;whiteSpace=wrap;html=1;fontColor=#000000;" value="{Receipt} (optional)" vertex="1">
+        <mxCell id="U34Y8SO8Cx28MhSLIzbz-1943" parent="U34Y8SO8Cx28MhSLIzbz-1941" style="shape=partialRectangle;connectable=0;fillColor=#FF6666;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;whiteSpace=wrap;html=1;fontColor=#000000;" value="{Receipt} (optional)" vertex="1">
           <mxGeometry height="30" width="150" x="30" as="geometry">
             <mxRectangle height="30" width="150" as="alternateBounds" />
           </mxGeometry>
@@ -2442,7 +2442,7 @@
             <mxRectangle height="30" width="30" as="alternateBounds" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="U34Y8SO8Cx28MhSLIzbz-2046" parent="U34Y8SO8Cx28MhSLIzbz-2044" style="shape=partialRectangle;connectable=0;fillColor=none;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;whiteSpace=wrap;html=1;fontColor=#000000;" value="{Proof} (optional)" vertex="1">
+        <mxCell id="U34Y8SO8Cx28MhSLIzbz-2046" parent="U34Y8SO8Cx28MhSLIzbz-2044" style="shape=partialRectangle;connectable=0;fillColor=#FF6666;top=0;left=0;bottom=0;right=0;align=left;spacingLeft=6;overflow=hidden;whiteSpace=wrap;html=1;fontColor=#000000;" value="{Proof} (optional)" vertex="1">
           <mxGeometry height="30" width="150" x="30" as="geometry">
             <mxRectangle height="30" width="150" as="alternateBounds" />
           </mxGeometry>
@@ -3036,6 +3036,27 @@
         </mxCell>
         <mxCell id="C2UKzepwkSGUI_m5vyiA-9" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fontSize=33;fillColor=#FFFF99;" value="No, the parent is still needed -&amp;gt; block the delete right away[RESTRICT]" vertex="1">
           <mxGeometry height="90" width="740" x="2320" y="3590" as="geometry" />
+        </mxCell>
+        <mxCell id="BiNZ9ZMxl1wzSw0c_tLr-1" edge="1" parent="1" style="edgeStyle=none;orthogonalLoop=1;jettySize=auto;html=1;rounded=0;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endSize=8;curved=1;" value="">
+          <mxGeometry relative="1" width="120" as="geometry">
+            <Array as="points" />
+            <mxPoint x="760" y="3330" as="sourcePoint" />
+            <mxPoint x="880" y="3330" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="BiNZ9ZMxl1wzSw0c_tLr-2" edge="1" parent="1" style="edgeStyle=none;orthogonalLoop=1;jettySize=auto;html=1;rounded=0;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endSize=8;curved=1;" value="">
+          <mxGeometry relative="1" width="120" as="geometry">
+            <Array as="points" />
+            <mxPoint x="1070" y="3940" as="sourcePoint" />
+            <mxPoint x="1190" y="3940" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="BiNZ9ZMxl1wzSw0c_tLr-3" edge="1" parent="1" style="edgeStyle=none;orthogonalLoop=1;jettySize=auto;html=1;rounded=0;fontSize=12;defaultLabelBackgroundColor=page;labelPadding=0 4;startSize=8;endSize=8;curved=1;" value="">
+          <mxGeometry relative="1" width="120" as="geometry">
+            <Array as="points" />
+            <mxPoint x="1070" y="3940" as="sourcePoint" />
+            <mxPoint x="1190" y="3940" as="targetPoint" />
+          </mxGeometry>
         </mxCell>
       </root>
     </mxGraphModel>
