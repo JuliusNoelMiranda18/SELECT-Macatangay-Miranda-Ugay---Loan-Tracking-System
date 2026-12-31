@@ -1,6 +1,3 @@
-BEGIN;
-COMMIT;
-ROLLBACK;
 -- todo: format spacing
 -- todo: constraints on deletion
 -- todo: unique constraints
@@ -9,7 +6,7 @@ ROLLBACK;
 CREATE TABLE person (
     person_id UUID DEFAULT gen_random_uuid(),
     first_name VARCHAR(50) NOT NULL,
-    -- not all may have middle name
+    -- not all may have a middle name
     middle_name  VARCHAR(50),
     last_name VARCHAR(50) NOT NULL,
     -- todo: how to make only one is_user that is true?
@@ -29,20 +26,20 @@ CREATE TABLE person_group (
 
 -- 3. GROUP MEMBER
 CREATE TABLE group_member (
-    group_member_id UUID,
+    group_member_id UUID default gen_random_uuid(),
     person_group_id UUID NOT NULL,
     person_id UUID NOT NULL,
 
     CONSTRAINT group_member_pk primary key (group_member_id),
-    CONSTRAINT person_group_id_fk1 foreign key (person_group_id) references person_group(person_group_id),
-    CONSTRAINT person_id_fk2 foreign key (person_id) references person(person_id)
+    CONSTRAINT person_group_fk1 foreign key (person_group_id) references person_group(person_group_id),
+    CONSTRAINT person_fk2 foreign key (person_id) references person(person_id)
 );
 
 -- 4. ENTRY
 CREATE TABLE entry (
     entry_id UUID DEFAULT gen_random_uuid(),
     lender_id UUID NOT NULL,
-    -- borrower_id is empty if grp, needs check constraint
+    -- borrower_id is empty if grp
     borrower_id UUID
     CHECK ((transaction_type = 'Group') = (borrower_id IS NULL)),
     entry_name VARCHAR(100) NOT NULL,
@@ -83,8 +80,8 @@ CREATE TABLE entry_receipt (
     person_group_id UUID NOT NULL,
 
     CONSTRAINT entry_group_pk primary key (entry_id),
-    CONSTRAINT entry_id_fk1 foreign key (entry_id) references entry(entry_id),
-    CONSTRAINT person_group_id_fk2 foreign key (person_group_id) references person_group(person_group_id)
+    CONSTRAINT entry_fk1 foreign key (entry_id) references entry(entry_id),
+    CONSTRAINT person_group_fk2 foreign key (person_group_id) references person_group(person_group_id)
 );
 
 -- 6. INSTALLMENT ENTRY
@@ -104,8 +101,8 @@ CREATE TABLE installment_entry (
        CHECK(payment_amount_per_term > 0),
     notes TEXT,
 
-    CONSTRAINT entry_id_pk primary key (entry_id),
-    CONSTRAINT entry_id_fk1 foreign key (entry_id) references entry(entry_id)
+    CONSTRAINT installment_entry_pk primary key (entry_id),
+    CONSTRAINT entry_fk1 foreign key (entry_id) references entry(entry_id)
 );
 
 -- 7. PAYMENT_ALLOCATION
@@ -119,9 +116,9 @@ CREATE TABLE payment_allocation(
     -- percentage of total payment status are both derived so skip
     notes TEXT,
 
-    CONSTRAINT allocation_id_pk primary key (allocation_id),
-    CONSTRAINT entry_id_fk1 foreign key (entry_id) references group_entry(entry_id),
-    CONSTRAINT person_id_fk2 foreign key (person_id) references person(person_id)
+    CONSTRAINT allocation_pk primary key (allocation_id),
+    CONSTRAINT entry_fk1 foreign key (entry_id) references group_entry(entry_id),
+    CONSTRAINT person_fk2 foreign key (person_id) references person(person_id)
 );
 
 -- 8. INSTALLMENT ENTRY
@@ -131,12 +128,13 @@ CREATE TABLE installment_term (
     term_number INTEGER NOT NULL
         CHECK(term_number > 0),
     due_date DATE NOT NULL,
-    amount_due NUMERIC(12,2) NOT NULL,
+    amount_due NUMERIC(12,2) NOT NULL
+        CHECK(amount_due > 0),
     is_skipped BOOLEAN DEFAULT FALSE NOT NULL,
     -- term status is derived so we skip
 
-    CONSTRAINT term_id_pk primary key (term_id),
-    CONSTRAINT entry_id_fk foreign key (entry_id) references installment_entry(entry_id)
+    CONSTRAINT term_pk primary key (term_id),
+    CONSTRAINT entry_fk foreign key (entry_id) references installment_entry(entry_id)
 );
 
 -- 9. PAYMENT
@@ -153,11 +151,11 @@ CREATE TABLE payment (
     -- proof needs own table because multivalued
     notes TEXT,
 
-    CONSTRAINT payment_id_pk primary key (payment_id),
-    CONSTRAINT entry_id_fk1 foreign key (entry_id) references entry(entry_id),
-    CONSTRAINT payer_id_fk2 foreign key (payer_id) references person(person_id),
-    CONSTRAINT term_id_fk3 foreign key (term_id) references installment_term(term_id),
-    CONSTRAINT allocation_id_fk4 foreign key (allocation_id) references payment_allocation(allocation_id)
+    CONSTRAINT payment_pk primary key (payment_id),
+    CONSTRAINT entry_fk1 foreign key (entry_id) references entry(entry_id),
+    CONSTRAINT payer_fk2 foreign key (payer_id) references person(person_id),
+    CONSTRAINT term_fk3 foreign key (term_id) references installment_term(term_id),
+    CONSTRAINT allocation_fk4 foreign key (allocation_id) references payment_allocation(allocation_id)
 );
 
 -- 9. PAYMENT ATTRIB: PROOF
@@ -167,5 +165,5 @@ CREATE TABLE payment_proof (
     proof BYTEA NOT NULL,
 
     CONSTRAINT payment_proof_pk primary key (payment_proof_id),
-    CONSTRAINT payment_id_fk foreign key (payment_id) references payment(payment_id)
+    CONSTRAINT payment_fk foreign key (payment_id) references payment(payment_id)
 );
