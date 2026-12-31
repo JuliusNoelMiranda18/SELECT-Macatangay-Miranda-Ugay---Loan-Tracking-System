@@ -40,9 +40,10 @@ CREATE TABLE group_member (
 CREATE TABLE entry (
     entry_id UUID DEFAULT gen_random_uuid(),
     lender_id UUID NOT NULL,
-    -- borrower_id is empty if grp
+    -- borrower_id is empty if group, and can't be the same as the lender for the same entry
     borrower_id UUID
-        CHECK ((transaction_type = 'Group') = (borrower_id IS NULL)),
+        CHECK ((transaction_type = 'Group') = (borrower_id IS NULL))
+        CHECK (borrower_id <> lender_id),
     entry_name VARCHAR(100) NOT NULL,
     description TEXT,
     -- transaction_type must only be either of the 3
@@ -128,7 +129,9 @@ CREATE TABLE payment_allocation(
     CONSTRAINT entry_fk1 foreign key (entry_id) references group_entry(entry_id)
         ON DELETE CASCADE,
     CONSTRAINT person_fk2 foreign key (person_id) references person(person_id)
-        ON DELETE RESTRICT
+        ON DELETE RESTRICT,
+    -- lets payment check that a share belongs to its entry
+    CONSTRAINT allocation_entry_uk UNIQUE (entry_id, allocation_id)
 );
 
 -- 8. INSTALLMENT TERM
@@ -147,7 +150,9 @@ CREATE TABLE installment_term (
     CONSTRAINT entry_fk foreign key (entry_id) references installment_entry(entry_id)
         ON DELETE CASCADE,
     -- term numbers can't repeat within the same entry
-    CONSTRAINT term_number_uk UNIQUE (entry_id, term_number)
+    CONSTRAINT term_number_uk UNIQUE (entry_id, term_number),
+    -- lets payment check that a term belongs to its entry
+    CONSTRAINT term_entry_uk UNIQUE (entry_id, term_id)
 );
 
 -- 9. PAYMENT
@@ -169,9 +174,10 @@ CREATE TABLE payment (
         ON DELETE CASCADE,
     CONSTRAINT payer_fk2 foreign key (payer_id) references person(person_id)
         ON DELETE RESTRICT,
-    CONSTRAINT term_fk3 foreign key (term_id) references installment_term(term_id)
+    -- the term or share must belong to the same entry as the payment
+    CONSTRAINT term_fk3 foreign key (entry_id, term_id) references installment_term(entry_id, term_id)
         ON DELETE NO ACTION,
-    CONSTRAINT allocation_fk4 foreign key (allocation_id) references payment_allocation(allocation_id)
+    CONSTRAINT allocation_fk4 foreign key (entry_id, allocation_id) references payment_allocation(entry_id, allocation_id)
         ON DELETE NO ACTION
 );
 
@@ -186,3 +192,5 @@ CREATE TABLE payment_proof (
     -- not in eerd: if we delete the payment, the proof also get deleted
         ON DELETE CASCADE
 );
+
+-- todo: trigger so only group entries go in group_entry, same for installment (to show the disjoint of both)
