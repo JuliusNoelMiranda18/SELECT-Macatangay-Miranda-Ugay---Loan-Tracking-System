@@ -3,3 +3,6 @@
 # intellij datagrip
 .idea/
 .env
+# draw.io saves
+.bkp
+.dtmp
