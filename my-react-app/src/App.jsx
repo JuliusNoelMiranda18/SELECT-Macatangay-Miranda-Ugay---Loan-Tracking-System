@@ -1,8 +1,10 @@
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import Homepage from './pages/Homepage'
-import CRUD from './pages/CRUD'
-import PG from './pages/PG'
+import PG from './pages/PeopleGroup'
+import Entries from './pages/Entries'
+import EntryDetails from './pages/EntryDetails'
+import Payments from './pages/Payments'
 
 function App() {
 
@@ -14,8 +16,10 @@ function App() {
       {/*Link the three webpages*/}
       <Routes>
         <Route path="/" element={<Homepage />} />
-        <Route path="/CRUD" element={<CRUD />} />
-        <Route path="/PG" element={<PG />} />
+        <Route path="/people-groups" element={<PG />} />
+        <Route path="/entries" element={<Entries />} />
+        <Route path="/entry-details" element={<EntryDetails />} />
+        <Route path="/payments" element={<Payments />} />
       </Routes>
     </BrowserRouter>    
   )
