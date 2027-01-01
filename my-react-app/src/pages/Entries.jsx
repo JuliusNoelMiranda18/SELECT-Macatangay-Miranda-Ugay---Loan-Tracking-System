@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 
 //SAMPLE DATA
 const sampleEntry = [
@@ -7,18 +7,52 @@ const sampleEntry = [
     id: '1234',
     entryName: 'Shapi pay',
     description: '',
-    transactionType: 'Installment Expense',
+    transactionType: 'Straight Expense',
     dateBorrowed: '',
     dateFullyPaid: '',
     borrower: 'Jed Ugay',
     lender: 'Juan dela Cruz',
     amountBorrowed: 1000,
     amountRemaining: 200,
-    status: 'Unpaid',
+    status: 'Paid',
     notes: '',
     paymentNotes: '',
     receipt: null,
     referenceId: '2468',
+  },
+  {
+    id: '1235',
+    entryName: 'Tiktok shop',
+    description: '',
+    transactionType: 'Installment Expense',
+    dateBorrowed: '',
+    dateFullyPaid: '',
+    borrower: 'Kazuha Kaedehara',
+    lender: 'Ayaka Kamisato',
+    amountBorrowed: 1500,
+    amountRemaining: 500,
+    status: 'Unpaid',
+    notes: '',
+    paymentNotes: '',
+    receipt: null,
+    referenceId: '2469',
+  },
+  {
+    id: '1236',
+    entryName: 'Lazada',
+    description: '',
+    transactionType: 'Group Expense',
+    dateBorrowed: '',
+    dateFullyPaid: '',
+    borrower: 'Tsaritsa Snezhnaya',
+    lender: 'Ayato Kamisato',
+    amountBorrowed: 2000,
+    amountRemaining: 1000,
+    status: 'Partially Paid',
+    notes: '',
+    paymentNotes: '',
+    receipt: null,
+    referenceId: '2470',
   },
 ]
 
@@ -28,6 +62,7 @@ const lenderOptions = ['Jed Ugay', 'Juan dela Cruz']
 // 
 export default function Entries() {
   const [showForm, setShowForm] = useState(false)
+  const navigate = useNavigate()
 
   function openForm() {
     setShowForm(true)
@@ -38,20 +73,23 @@ export default function Entries() {
   }
 
   return (
+    // Heading and Create button
     <main className="page">
       <div className="heading">
         <div>
           <h1>Entries</h1>
         </div>
         <button type="button" onClick={openForm}>
-          Create New Entries
+          Create New Entry
         </button>
       </div>
 
+    {/*Entry details*/}
       <div className="table-wrap">
         <table className="table">
           <thead>
             <tr>
+              <th></th> {/*empty column for see more button*/}
               <th>ID</th>
               <th>Entry Name</th>
               <th>Transaction Type</th>
@@ -67,10 +105,16 @@ export default function Entries() {
             {sampleEntry.map((entry) => (
               <tr key={entry.id}>
                 <td>
-                  {entry.id}
-                  <Link className="see-more" to="/entry-details" state={{ entry }}>
+                  <button
+                    className="see-more"
+                    type="button"
+                    onClick={() => navigate('/entry-details', { state: { entry } })}
+                  >
                     See more
-                  </Link>
+                  </button>
+                </td>
+                <td>
+                  {entry.id}
                 </td>
                 <td>{entry.entryName}</td>
                 <td>{entry.transactionType}</td>
@@ -86,13 +130,12 @@ export default function Entries() {
         </table>
       </div>
 
-     {/*Create form in modal*/}
+     {/*Form in modal*/}
       {showForm && (
         <div className="modal-overlay">
           <form className="modal-box entries-form" onSubmit={(event) => event.preventDefault()}>
             <div className="entries-heading">
               <h2>Create New Entry</h2>
-              <button type="button" onClick={closeForm}>Back</button>
             </div>
             <div className="entries-form-grid">
               <label>
@@ -158,7 +201,7 @@ export default function Entries() {
 
             <div className="modal-actions">
               <button type="submit">Submit</button>
-              <button type="button" onClick={closeForm}>Hide</button>
+              <button type="button" onClick={closeForm}>Cancel</button>
             </div>
           </form>
         </div>
