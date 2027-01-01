@@ -8,62 +8,59 @@ const people = [{ id: 'person-1', name: 'Person 1' }]
 export default function PeopleGroup() {
 
   // state for modals
-  const [showModal, setShowModal] = useState(false)
-  const [modalMode, setModalMode] = useState('create') // edit or creatte
+  const [showCreateModal, setShowCreateModal] = useState(false)
+  const [showModifyModal, setShowModifyModal] = useState(false)
+  const [showDeleteModal, setShowDeleteModal] = useState(false)
   const [entityType, setEntityType] = useState('person') // person or group
-
-  // modify modal info when create button is clicked
-  function handleCreate() {
-    setModalMode('create')
-    setEntityType('person')
-    setShowModal(true)
-  }
-
-  // modify modal info when edit  button is clicked
-  function handleEdit(type) {
-    setModalMode('edit')
-    setEntityType(type)
-    setShowModal(true)
-  }
-
-  // close modal upon saving
-  function handleSave() {
-    setShowModal(false)
-  }
 
   return (
     <div className="page">
       <div className="header">
         <h1>People & Groups</h1>
-        <button type="button" onClick={handleCreate}>Create</button>
+        <button type="button" onClick={() => setShowCreateModal(true)}>Create</button>
+        <button type="button" onClick={() => setShowModifyModal(true)}>Modify</button>
+        <button type="button" onClick={() => setShowDeleteModal(true)}>Delete</button>
       </div>
 
       <div className="table">
         <GroupsTable
           groups={groups}
-          onEdit={() => handleEdit('group')}
         />
         <PeopleTable
           people={people}
-          onEdit={() => handleEdit('person')}
         />
       </div>
 
-      {showModal && (
+      {showCreateModal && (
         <PersonOrGroupModal
-          mode={modalMode}
+          mode="create"
+          people={people}
           type={entityType}
           setType={setEntityType}
+          onClose={() => setShowCreateModal(false)}
+        />
+      )}
+
+      {showModifyModal && (
+        <ModifyModal
+          groups={groups}
           people={people}
-          onSave={handleSave}
-          onClose={() => setShowModal(false)}
+          onClose={() => setShowModifyModal(false)}
+        />
+      )}
+
+      {showDeleteModal && (
+        <DeleteModal
+          groups={groups}
+          people={people}
+          onClose={() => setShowDeleteModal(false)}
         />
       )}
     </div>
   )
 }
 
-function GroupsTable({ groups, onEdit }) {
+function GroupsTable({ groups }) {
   return (
     <section>
       <h2>Groups</h2>
@@ -72,7 +69,6 @@ function GroupsTable({ groups, onEdit }) {
           <tr>
             <th>Group Name</th>
             <th>Members</th>
-            <th>Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -80,9 +76,6 @@ function GroupsTable({ groups, onEdit }) {
             <tr key={group.id}>
               <td>{group.groupName}</td>
               <td>{group.members.join(', ')}</td>
-              <td>
-                <button type="button" onClick={() => onEdit(group)}>Edit</button>
-              </td>
             </tr>
           ))}
         </tbody>
@@ -91,7 +84,7 @@ function GroupsTable({ groups, onEdit }) {
   )
 }
 
-function PeopleTable({ people, onEdit }) {
+function PeopleTable({ people }) {
   return (
     <section>
       <h2>People</h2>
@@ -99,16 +92,12 @@ function PeopleTable({ people, onEdit }) {
         <thead>
           <tr>
             <th>Name</th>
-            <th>Actions</th>
           </tr>
         </thead>
         <tbody>
           {people.map((person) => (
             <tr key={person.id}>
               <td>{person.name}</td>
-              <td>
-                <button type="button" onClick={() => onEdit(person)}>Edit</button>
-              </td>
             </tr>
           ))}
         </tbody>
@@ -117,7 +106,295 @@ function PeopleTable({ people, onEdit }) {
   )
 }
 
-function PersonOrGroupModal({ mode, type, setType, people, onSave, onClose }) {
+function ModifyModal({ groups, people, onClose }) {
+  const [type, setType] = useState('person')
+  const [selectedPersonId, setSelectedPersonId] = useState('')
+  const [selectedGroupId, setSelectedGroupId] = useState('')
+  const [selectedMemberId, setSelectedMemberId] = useState('')
+  const [draftMemberIds, setDraftMemberIds] = useState([])
+  const [personName, setPersonName] = useState('')
+  const [groupName, setGroupName] = useState('')
+  const [memberName, setMemberName] = useState('')
+  const selectedPerson = people.find((person) => person.id === selectedPersonId)
+  const selectedGroup = groups.find((group) => group.id === selectedGroupId)
+  const selectedMember = people.find((person) => person.id === selectedMemberId)
+  const draftMembers = []
+
+
+  // get name
+  for (const person of people) {
+    if (draftMemberIds.includes(person.id)) {
+      draftMembers.push(person.name)
+    }
+  }
+
+  function handleAddMember() {
+    if (!selectedMember) {
+      return
+    }
+
+    setDraftMemberIds((currentIds) => (
+      currentIds.includes(selectedMemberId)
+        ? currentIds
+        : [...currentIds, selectedMemberId]
+    ))
+  }
+
+  {/*TODO update submit*/}
+  function handleSubmit(event) {
+    event.preventDefault()
+    onClose()
+  }
+
+  return (
+    <div className="modal-overlay">
+      <form className="modal-box" onSubmit={handleSubmit}>
+        <h2>Modify People & Groups</h2>
+        <div>
+          <label>
+            <input
+              type="radio"
+              name="modifyType"
+              checked={type === 'person'}
+              onChange={() => setType('person')}
+            /> People
+          </label>
+          <label>
+            <input
+              type="radio"
+              name="modifyType"
+              checked={type === 'group'}
+              onChange={() => setType('group')}
+            /> Group
+          </label>
+        </div>
+
+        {type === 'person' ? (
+          <>
+            <label>
+              Select a person
+              <select
+                value={selectedPersonId}
+                onChange={(event) => {
+                  const person = people.find((item) => item.id === event.target.value)
+                  setSelectedPersonId(event.target.value)
+                  setPersonName(person?.name ?? '')
+                }}
+              >
+                <option value="">Select a person</option>
+                {people.map((person) => (
+                  <option key={person.id} value={person.id}>{person.name}</option>
+                ))}
+              </select>
+            </label>
+            {selectedPerson && (
+              <label>
+                Person Name
+                <input
+                  type="text"
+                  value={personName}
+                  onChange={(event) => setPersonName(event.target.value)}
+                  required
+                />
+              </label>
+            )}
+          </>
+        ) : (
+          <>
+            <label>
+              Select a group
+              <select
+                value={selectedGroupId}
+                onChange={(event) => {
+                  const group = groups.find((item) => item.id === event.target.value)
+                  setSelectedGroupId(event.target.value)
+                  setGroupName(group?.groupName ?? '')
+                  setSelectedMemberId('')
+                  setMemberName('')
+                  setDraftMemberIds(group?.memberIds ?? [])
+                }}
+              >
+                <option value="">Select a group</option>
+                {groups.map((group) => (
+                  <option key={group.id} value={group.id}>{group.groupName}</option>
+                ))}
+              </select>
+            </label>
+            {selectedGroup && (
+              <>
+                <label>
+                  Group Name
+                  <input
+                    type="text"
+                    value={groupName}
+                    onChange={(event) => setGroupName(event.target.value)}
+                    required
+                  />
+                </label>
+                <label>
+                  Select a member
+                  <select
+                    value={selectedMemberId}
+                    onChange={(event) => {
+                      const member = people.find((item) => item.id === event.target.value)
+                      setSelectedMemberId(event.target.value)
+                      setMemberName(member?.name ?? '')
+                    }}
+                  >
+                    <option value="">Select a member</option>
+                    {people.map((person) => (
+                      <option key={person.id} value={person.id}>{person.name}</option>
+                    ))}
+                  </select>
+                </label>
+                <button
+                  type="button"
+                  disabled={!selectedMember || draftMemberIds.includes(selectedMemberId)} //{/*new member should not be empty nor already be part of the group*/}
+                  onClick={handleAddMember}
+                >
+                  Add Member
+                </button>
+                <p>Members: {draftMembers.join(', ') || '--'}</p>
+                {selectedMember && (
+                  <label>
+                    Member Name
+                    <input
+                      type="text"
+                      value={memberName}
+                      onChange={(event) => setMemberName(event.target.value)}
+                      required
+                    />
+                  </label>
+                )}
+              </>
+            )}
+          </>
+        )}
+
+        <div className="modal-actions">
+          <button type="submit">Save Changes</button>
+          <button type="button" onClick={onClose}>Cancel</button>
+        </div>
+      </form>
+    </div>
+  )
+}
+
+function DeleteModal({ groups, people, onClose }) {
+  const [type, setType] = useState('person')
+  const [selectedPersonId, setSelectedPersonId] = useState('')
+  const [selectedGroupId, setSelectedGroupId] = useState('')
+  const [selectedMemberId, setSelectedMemberId] = useState('')
+  const [showConfirmation, setShowConfirmation] = useState(false)
+  const selectedPerson = people.find((person) => person.id === selectedPersonId)
+  const selectedGroup = groups.find((group) => group.id === selectedGroupId)
+  const selectedMember = people.find((person) => person.id === selectedMemberId)
+  const canDelete = type === 'person'
+    ? Boolean(selectedPerson)
+    : Boolean(selectedGroup && selectedMember)
+
+  function handleSubmit(event) {
+    event.preventDefault()
+    setShowConfirmation(true)
+  }
+
+  if (showConfirmation) {
+    return (
+      <div className="modal-overlay">
+        <div className="modal-box" role="dialog">
+          <h2 id="delete-confirmation-title">Confirm Delete</h2>
+          <p>Are you sure you want to delete this?</p>
+          <div className="modal-actions">
+            <button type="button" onClick={onClose}>Delete</button>
+            <button type="button" onClick={() => setShowConfirmation(false)}>Cancel</button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="modal-overlay">
+      <form className="modal-box" onSubmit={handleSubmit}>
+        <h2>Delete People & Groups</h2>
+        <div>
+          <label>
+            <input
+              type="radio"
+              name="deleteType"
+              checked={type === 'person'}
+              onChange={() => setType('person')}
+            /> People
+          </label>
+          <label>
+            <input
+              type="radio"
+              name="deleteType"
+              checked={type === 'group'}
+              onChange={() => setType('group')}
+            /> Group
+          </label>
+        </div>
+
+        {type === 'person' ? (
+          <label>
+            Select a person
+            <select
+              value={selectedPersonId}
+              onChange={(event) => setSelectedPersonId(event.target.value)}
+            >
+              <option value="">Select a person</option>
+              {people.map((person) => (
+                <option key={person.id} value={person.id}>{person.name}</option>
+              ))}
+            </select>
+          </label>
+        ) : (
+          <>
+            <label>
+              Select a group
+              <select
+                value={selectedGroupId}
+                onChange={(event) => {
+                  setSelectedGroupId(event.target.value)
+                  setSelectedMemberId('')
+                }}
+              >
+                <option value="">Select a group</option>
+                {groups.map((group) => (
+                  <option key={group.id} value={group.id}>{group.groupName}</option>
+                ))}
+              </select>
+            </label>
+            {selectedGroup && (
+              <label>
+                Select a group member
+                <select
+                  value={selectedMemberId}
+                  onChange={(event) => setSelectedMemberId(event.target.value)}
+                >
+                  <option value="">Select a member</option>
+                  {people
+                    .filter((person) => selectedGroup.memberIds.includes(person.id))
+                    .map((person) => (
+                      <option key={person.id} value={person.id}>{person.name}</option>
+                    ))}
+                </select>
+              </label>
+            )}
+          </>
+        )}
+
+        <div className="modal-actions">
+          {canDelete && <button type="submit">Delete</button>}
+          <button type="button" onClick={onClose}>Cancel</button>
+        </div>
+      </form>
+    </div>
+  )
+}
+
+function PersonOrGroupModal({ mode, type, setType, people, onClose }) {
   const [name, setName] = useState('')
   const [selectedMemberIds, setSelectedMemberIds] = useState([])
 
@@ -131,7 +408,6 @@ function PersonOrGroupModal({ mode, type, setType, people, onSave, onClose }) {
 
   function handleSubmit(event) {
     event.preventDefault()
-    onSave()
   }
 
   return (
@@ -158,7 +434,7 @@ function PersonOrGroupModal({ mode, type, setType, people, onSave, onClose }) {
                 name="entityType"
                 checked={type === 'person'}
                 onChange={() => setType('person')}
-              /> Individual
+              /> People
             </label>
           </div>
         )}
@@ -190,8 +466,8 @@ function PersonOrGroupModal({ mode, type, setType, people, onSave, onClose }) {
         )}
 
         <div className="modal-actions">
-          <button type="button" onClick={onClose}>Cancel</button>
           <button type="submit">{mode === 'edit' ? 'Save Changes' : 'Submit'}</button>
+          <button type="button" onClick={onClose}>Cancel</button>
         </div>
       </form>
     </div>

@@ -312,7 +312,7 @@ function PaymentDetails({ payments, transactionType, onAddPayment }) {
               <th>Payment Date</th>
               <th>Payment Amount</th>
               {isGroupTransaction && <th>Paid for</th>} {/*for group transaction only*/}
-              {isGroupTransaction && <th>Payee</th>} {/*for group transaction only*/}
+              <th>Payee</th>
               <th>Proof</th>
               <th>Notes</th>
             </tr>
@@ -323,7 +323,7 @@ function PaymentDetails({ payments, transactionType, onAddPayment }) {
                 <td>{payment?.paymentDate ?? '--'}</td>
                 <td>{payment?.paymentAmount ?? '--'}</td>
                 {isGroupTransaction && <td>{payment?.paidFor ?? '--'}</td>}
-                {isGroupTransaction && <td>{payment?.payee ?? '--'}</td>}
+                <td>{payment?.payee ?? '--'}</td>
                 <td>{payment?.proof?.name ?? '--'}</td> {/**/}
                 <td>{payment?.notes ?? '--'}</td>
               </tr>
