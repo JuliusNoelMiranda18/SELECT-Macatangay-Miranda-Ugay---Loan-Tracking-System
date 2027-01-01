@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 //SAMPLE DATA
-const sampleEntry = [
+export const sampleEntry = [
   {
     id: '1234',
     entryName: 'Shapi pay',
@@ -19,6 +19,14 @@ const sampleEntry = [
     paymentNotes: '',
     receipt: null,
     referenceId: '2468',
+    payments: [{
+      id: 'payment-1234',
+      paymentDate: '270102',
+      paymentAmount: 800,
+      payee: 'Juan dela Cruz',
+      proof: null,
+      notes: '',
+    }],
   },
   {
     id: '1235',
@@ -36,6 +44,14 @@ const sampleEntry = [
     paymentNotes: '',
     receipt: null,
     referenceId: '2469',
+    payments: [{
+      id: 'payment-1235',
+      paymentDate: '270102',
+      paymentAmount: 1000,
+      payee: 'Ayaka Kamisato',
+      proof: null,
+      notes: '',
+    }],
   },
   {
     id: '1236',
@@ -53,6 +69,15 @@ const sampleEntry = [
     paymentNotes: '',
     receipt: null,
     referenceId: '2470',
+    payments: [{
+      id: 'payment-1236',
+      paymentDate: '270102',
+      paymentAmount: 1000,
+      paidFor: 'Tsaritsa Snezhnaya',
+      payee: 'Ayato Kamisato',
+      proof: null,
+      notes: '',
+    }],
   },
 ]
 
