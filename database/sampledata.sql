@@ -58,3 +58,22 @@ INSERT INTO payment (entry_id, payer_id, term_id, allocation_id, payment_date, p
     ('00000000-0000-0000-0000-0000000000e2', '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000f1', NULL, '2026-12-15', 300),
     -- group: Axel paid Lily's share of Cake
     ('00000000-0000-0000-0000-0000000000e3', '00000000-0000-0000-0000-000000000003', NULL, '00000000-0000-0000-0000-0000000000b2', '2026-12-26', 300);
+
+--  OPTIONAL COLUMNS
+UPDATE entry
+SET description = 'Marcus ran out of spheres',
+    notes = 'Said he will pay in January',
+    payment_notes = 'GCash or cash'
+WHERE entry_id = '00000000-0000-0000-0000-0000000000e1';
+
+UPDATE installment_entry
+SET notes = 'Due every 15th'
+WHERE entry_id = '00000000-0000-0000-0000-0000000000e2';
+
+UPDATE payment_allocation
+SET notes = 'Axel will cover this'
+WHERE allocation_id = '00000000-0000-0000-0000-0000000000b2';
+
+UPDATE payment
+SET notes = 'Axel paid for Lily'
+WHERE entry_id = '00000000-0000-0000-0000-0000000000e3';
