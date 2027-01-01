@@ -1,4 +1,4 @@
-export default function PG()
+export default function PeopleGroup()
 {
     return(
     <div>
