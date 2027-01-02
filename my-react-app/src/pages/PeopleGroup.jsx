@@ -14,15 +14,15 @@ export default function PeopleGroup() {
   const [entityType, setEntityType] = useState('person') // person or group
 
   return (
-    <div className="page">
-      <div className="header">
-        <h1>People & Groups</h1>
-        <button type="button" onClick={() => setShowCreateModal(true)}>Create</button>
-        <button type="button" onClick={() => setShowModifyModal(true)}>Modify</button>
-        <button type="button" onClick={() => setShowDeleteModal(true)}>Delete</button>
+    <div className="page people-group-page">
+      <div className="header people-group-header">
+        <h1 className="people-group-title">People & Groups</h1>
+        <button className="people-group-action people-group-action-create" type="button" onClick={() => setShowCreateModal(true)}>Create</button>
+        <button className="people-group-action" type="button" onClick={() => setShowModifyModal(true)}>Modify</button>
+        <button className="people-group-action" type="button" onClick={() => setShowDeleteModal(true)}>Delete</button>
       </div>
 
-      <div className="table">
+      <div className="table people-group-tables">
         <GroupsTable
           groups={groups}
         />
@@ -62,9 +62,9 @@ export default function PeopleGroup() {
 
 function GroupsTable({ groups }) {
   return (
-    <section>
-      <h2>Groups</h2>
-      <table>
+    <section className="people-group-card">
+      <h2 className="people-group-card-title">Groups</h2>
+      <table className="people-group-data-table">
         <thead>
           <tr>
             <th>Group Name</th>
@@ -86,9 +86,9 @@ function GroupsTable({ groups }) {
 
 function PeopleTable({ people }) {
   return (
-    <section>
-      <h2>People</h2>
-      <table>
+    <section className="people-group-card">
+      <h2 className="people-group-card-title">People</h2>
+      <table className="people-group-data-table">
         <thead>
           <tr>
             <th>Name</th>
@@ -413,7 +413,7 @@ function PersonOrGroupModal({ mode, type, setType, people, onClose }) {
   return (
     <div className="modal-overlay">
       <form className="modal-box" onSubmit={handleSubmit}>
-        <h2>{mode === 'edit' ? 'Edit' : 'Create'} 
+        <h2>{mode === 'edit' ? 'Edit' : 'Create'}{' '}
           {type === 'group' ? 'Group' : 'Person'}
         </h2>
 
