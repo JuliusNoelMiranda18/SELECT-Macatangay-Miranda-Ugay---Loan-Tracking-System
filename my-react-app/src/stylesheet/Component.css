@@ -35,6 +35,11 @@
   color: #fff;
 }
 
+#root:has(main > dl) .navigation-link[href="/entries"] {
+  background: #ff3e00;
+  color: #fff;
+}
+
 #root:has(.navigation):not(:has(.page-hero)) {
   padding-top: 5.25rem;
 }

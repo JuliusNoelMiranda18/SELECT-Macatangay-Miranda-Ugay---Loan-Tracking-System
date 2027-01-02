@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import '../stylesheet/Data.css'
 
 export default function EntryDetails() {
   const { state } = useLocation()
@@ -171,23 +172,62 @@ function EditEntryModal({ entry, onClose }) {
 }
 
 function InstallmentExtraDetails({ entry }) {
+  const borrowedAmount = Number(entry.amountBorrowed)
+  const remainingAmount = Number(entry.amountRemaining)
+  const hasPaymentProgress =
+    entry.amountBorrowed !== null &&
+    entry.amountBorrowed !== undefined &&
+    entry.amountBorrowed !== '' &&
+    entry.amountRemaining !== null &&
+    entry.amountRemaining !== undefined &&
+    entry.amountRemaining !== '' &&
+    Number.isFinite(borrowedAmount) &&
+    borrowedAmount > 0 &&
+    Number.isFinite(remainingAmount)
+  
+    //create bar progress graph
+  const paymentProgress = hasPaymentProgress
+    ? Math.min(100, Math.max(0, ((borrowedAmount - remainingAmount) / borrowedAmount) * 100))
+    : null
+
   return ( // Needed information
     <section>
       <h2>Installment Details</h2>
-      <dl>
-        <div><dt>Installment Status</dt><dd>{entry.installmentStatus ?? '--'}</dd></div>
-        <div><dt>Start Date</dt><dd>{entry.startDate ?? '--'}</dd></div>
-        <div><dt>Payment Frequency</dt><dd>{entry.paymentFrequency ?? '--'}</dd></div>
-        <div><dt>Payment Day</dt><dd>{entry.paymentDay ?? '--'}</dd></div>
-        <div><dt>Payment Terms</dt><dd>{entry.paymentTerms ?? '--'}</dd></div>
-        <div><dt>Payment Amount per Term</dt><dd>{entry.paymentAmountPerTerm ?? '--'}</dd></div>
-        <div><dt>Notes</dt><dd>{entry.installmentNotes ?? '--'}</dd></div>
-      </dl>
-      <label>
-        Payment Progress
-        {/*TODO add pie chart*/}
-          
-      </label>
+      <table>
+        <thead>
+          <tr>
+            <th>Installment Status</th>
+            <th>Start Date</th>
+            <th>Payment Frequency</th>
+            <th>Payment Day</th>
+            <th>Payment Terms</th>
+            <th>Payment Amount per Term</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>{entry.installmentStatus ?? '--'}</td>
+            <td>{entry.startDate ?? '--'}</td>
+            <td>{entry.paymentFrequency ?? '--'}</td>
+            <td>{entry.paymentDay ?? '--'}</td>
+            <td>{entry.paymentTerms ?? '--'}</td>
+            <td>{entry.paymentAmountPerTerm ?? '--'}</td>
+            <td>{entry.installmentNotes ?? '--'}</td>
+          </tr>
+        </tbody>
+      </table>
+      <div className="payment-progress">
+        <div className="payment-progress-heading">
+          <span>Payment Progress</span>
+          <span>
+            {paymentProgress === null ? 'Unavailable' : `${Math.round(paymentProgress)}% paid`}
+          </span>
+        </div>
+        {paymentProgress !== null && (
+          <progress max="100" value={paymentProgress} />
+        )}
+      </div>
     </section>
   )
 }

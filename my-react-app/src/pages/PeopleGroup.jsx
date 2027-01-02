@@ -1,5 +1,5 @@
 import {useState} from 'react'
-import '../stylesheet/PeopleGroup.css'
+import '../stylesheet/Data.css'
 
 //sample data 
 const groups = [{ id: 'group-1', groupName: 'Group 1', memberIds: ['person-1'], members: ['Member 1'] }]
