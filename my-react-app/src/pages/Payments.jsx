@@ -1,4 +1,5 @@
 import { sampleEntry } from './Entries'
+import '../stylesheet/Data.css'
 
 export default function Payments() {
 
@@ -23,38 +24,40 @@ export default function Payments() {
   }
 
   return (
-    <div>
+    <main className="payment-records-page">
       <h1>All Payments Record</h1>
-      <table>
-        <thead>
-          <tr>
-            <th>Payment Date</th>
-            <th>Entry Name</th>
-            <th>Transaction Type</th>
-            <th>Paid for</th>
-            <th>Payee</th>
-            <th>Lender</th>
-            <th>Amount Paid</th>
-            <th>Proof</th>
-            <th>Notes</th>
-          </tr>
-        </thead>
-        <tbody>
-          {paymentRecords.map(({ entry, payment, key }) => (
-            <tr key={key}>
-              <td>{payment?.paymentDate ?? '--'}</td>
-              <td>{entry.entryName ?? '--'}</td>
-              <td>{entry.transactionType ?? '--'}</td>
-              <td>{entry.transactionType === 'Group Expense' ? payment?.paidFor ?? '--' : '--'}</td> {/*for group transaction only*/}
-              <td>{payment?.payee ?? '--'}</td>
-              <td>{entry.lender ?? '--'}</td>
-              <td>{payment?.paymentAmount ?? '--'}</td>
-              <td>{payment?.proof?.name ?? '--'}</td>
-              <td>{payment?.notes ?? '--'}</td>
+      <section>
+        <table>
+          <thead>
+            <tr>
+              <th>Payment Date</th>
+              <th>Entry Name</th>
+              <th>Transaction Type</th>
+              <th>Paid for</th>
+              <th>Payee</th>
+              <th>Lender</th>
+              <th>Amount Paid</th>
+              <th>Proof</th>
+              <th>Notes</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody>
+            {paymentRecords.map(({ entry, payment, key }) => (
+              <tr key={key}>
+                <td>{payment?.paymentDate ?? '--'}</td>
+                <td>{entry.entryName ?? '--'}</td>
+                <td>{entry.transactionType ?? '--'}</td>
+                <td>{entry.transactionType === 'Group Expense' ? payment?.paidFor ?? '--' : '--'}</td> {/*for group transaction only*/}
+                <td>{payment?.payee ?? '--'}</td>
+                <td>{entry.lender ?? '--'}</td>
+                <td>{payment?.paymentAmount ?? '--'}</td>
+                <td>{payment?.proof?.name ?? '--'}</td>
+                <td>{payment?.notes ?? '--'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+    </main>
   )
 }

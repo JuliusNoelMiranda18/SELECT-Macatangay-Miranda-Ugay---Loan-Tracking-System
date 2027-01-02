@@ -129,6 +129,10 @@
   text-transform: uppercase;
 }
 
+.people-group-members-heading {
+  text-align: center;
+}
+
 @media (max-width: 800px) {
   .people-group-tables {
     grid-template-columns: 1fr;
@@ -326,9 +330,11 @@
   opacity: 0.45;
 }
 
-/* Entries and Entry Details page  */
+/* Entries, Entry Details, and All Payments Records pages */
+/* All payment records  */
 .page:has(.table-wrap),
-main:has(> dl) {
+main:has(> dl),
+.payment-records-page {
   --entry-base: #f5f5f0;
   --entry-ink: #000;
   --entry-accent: #ff3e00;
@@ -361,6 +367,17 @@ main:has(> dl) > div:first-child {
 main:has(> dl) > div:first-child h1 {
   flex: 1 1 auto;
   margin: 0;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(2.4rem, 5vw, 5rem);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+}
+
+/* All Payments Records heading */
+.payment-records-page > h1 {
+  margin: 0 0 clamp(2rem, 4vw, 4rem);
   font-family: 'Space Grotesk', sans-serif;
   font-size: clamp(2.4rem, 5vw, 5rem);
   font-weight: 700;
@@ -429,18 +446,22 @@ main:has(> dl) button:focus-visible {
   text-align: left;
 }
 
+/* Entries, Entry Details, and All Payments Records table cells */
 /* Installment, payment, and group allocation table */
 .page:has(.table-wrap) .table th,
 .page:has(.table-wrap) .table td,
 main:has(> dl) section th,
-main:has(> dl) section td {
+main:has(> dl) section td,
+.payment-records-page th,
+.payment-records-page td {
   padding: 0.9rem 0.75rem;
   border-bottom: 1px solid rgba(0, 0, 0, 0.12);
   white-space: nowrap;
 }
 
 .page:has(.table-wrap) .table th,
-main:has(> dl) section th {
+main:has(> dl) section th,
+.payment-records-page th {
   background: #000;
   color: #fff;
   font-size: 1.3rem;
@@ -641,7 +662,8 @@ main:has(> dl) > dl dd {
 }
 
 /* Entry Details sections and transaction tables */
-main:has(> dl) section {
+main:has(> dl) section,
+.payment-records-page > section {
   overflow-x: auto;
   margin-top: 2rem;
   padding: clamp(1.25rem, 2.5vw, 2.4rem);
@@ -660,7 +682,8 @@ main:has(> dl) section h2 {
   text-transform: uppercase;
 }
 
-main:has(> dl) section table {
+main:has(> dl) section table,
+.payment-records-page > section table {
   width: 100%;
   min-width: 800px;
   border-collapse: collapse;
@@ -669,9 +692,14 @@ main:has(> dl) section table {
   text-align: left;
 }
 
+.payment-records-page > section table {
+  min-width: 1200px;
+}
+
 @media (max-width: 640px) {
   .page:has(.table-wrap),
-  main:has(> dl) {
+  main:has(> dl),
+  .payment-records-page {
     padding: 2rem 1rem;
   }
 

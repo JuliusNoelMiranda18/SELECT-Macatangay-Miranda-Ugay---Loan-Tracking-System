@@ -2,8 +2,12 @@ import {useState} from 'react'
 import '../stylesheet/Data.css'
 
 //sample data 
-const groups = [{ id: 'group-1', groupName: 'Group 1', memberIds: ['person-1'], members: ['Member 1'] }]
-const people = [{ id: 'person-1', name: 'Person 1' }]
+const groups = [{ id: 'group-1', groupName: 'Group 1', memberIds: ['person-1'] }]
+const people = [{ id: 'person-1', firstName: 'Person', middleName: '', surname: '1' }]
+
+function getFullName(person) {
+  return [person?.firstName, person?.middleName, person?.surname].filter(Boolean).join(' ')
+}
 
 export default function PeopleGroup() {
 
@@ -25,6 +29,7 @@ export default function PeopleGroup() {
       <div className="table people-group-tables">
         <GroupsTable
           groups={groups}
+          people={people}
         />
         <PeopleTable
           people={people}
@@ -60,24 +65,37 @@ export default function PeopleGroup() {
   )
 }
 
-function GroupsTable({ groups }) {
+function GroupsTable({ groups, people }) {
   return (
     <section className="people-group-card">
       <h2 className="people-group-card-title">Groups</h2>
       <table className="people-group-data-table">
         <thead>
           <tr>
-            <th>Group Name</th>
-            <th>Members</th>
+            <th rowSpan={2}>Group</th>
+            <th className="people-group-members-heading" colSpan={3}>Members</th>
+          </tr>
+          <tr>
+            <th>First Name</th>
+            <th>Middle Name</th>
+            <th>Surname</th>
           </tr>
         </thead>
         <tbody>
-          {groups.map((group) => (
-            <tr key={group.id}>
-              <td>{group.groupName}</td>
-              <td>{group.members.join(', ')}</td>
-            </tr>
-          ))}
+          {groups.map((group) => {
+            const members = (group.memberIds ?? []).map((memberId) => (
+              people.find((person) => person.id === memberId)
+            ))
+
+            return (
+              <tr key={group.id}>
+                <td>{group.groupName}</td>
+                <td>{members.map((member) => member?.firstName || '--').join(', ')}</td>
+                <td>{members.map((member) => member?.middleName || '--').join(', ')}</td>
+                <td>{members.map((member) => member?.surname || '--').join(', ')}</td>
+              </tr>
+            )
+          })}
         </tbody>
       </table>
     </section>
@@ -91,13 +109,17 @@ function PeopleTable({ people }) {
       <table className="people-group-data-table">
         <thead>
           <tr>
-            <th>Name</th>
+            <th>First Name</th>
+            <th>Middle Name</th>
+            <th>Surname</th>
           </tr>
         </thead>
         <tbody>
           {people.map((person) => (
             <tr key={person.id}>
-              <td>{person.name}</td>
+              <td>{person.firstName}</td>
+              <td>{person.middleName || '--'}</td>
+              <td>{person.surname}</td>
             </tr>
           ))}
         </tbody>
@@ -112,9 +134,9 @@ function ModifyModal({ groups, people, onClose }) {
   const [selectedGroupId, setSelectedGroupId] = useState('')
   const [selectedMemberId, setSelectedMemberId] = useState('')
   const [draftMemberIds, setDraftMemberIds] = useState([])
-  const [personName, setPersonName] = useState('')
+  const [personName, setPersonName] = useState({ firstName: '', middleName: '', surname: '' })
   const [groupName, setGroupName] = useState('')
-  const [memberName, setMemberName] = useState('')
+  const [memberName, setMemberName] = useState({ firstName: '', middleName: '', surname: '' })
   const selectedPerson = people.find((person) => person.id === selectedPersonId)
   const selectedGroup = groups.find((group) => group.id === selectedGroupId)
   const selectedMember = people.find((person) => person.id === selectedMemberId)
@@ -124,7 +146,7 @@ function ModifyModal({ groups, people, onClose }) {
   // get name
   for (const person of people) {
     if (draftMemberIds.includes(person.id)) {
-      draftMembers.push(person.name)
+      draftMembers.push(getFullName(person))
     }
   }
 
@@ -178,25 +200,24 @@ function ModifyModal({ groups, people, onClose }) {
                 onChange={(event) => {
                   const person = people.find((item) => item.id === event.target.value)
                   setSelectedPersonId(event.target.value)
-                  setPersonName(person?.name ?? '')
+                  setPersonName({
+                    firstName: person?.firstName ?? '',
+                    middleName: person?.middleName ?? '',
+                    surname: person?.surname ?? '',
+                  })
                 }}
               >
                 <option value="">Select a person</option>
                 {people.map((person) => (
-                  <option key={person.id} value={person.id}>{person.name}</option>
+                  <option key={person.id} value={person.id}>{getFullName(person)}</option>
                 ))}
               </select>
             </label>
             {selectedPerson && (
-              <label>
-                Person Name
-                <input
-                  type="text"
-                  value={personName}
-                  onChange={(event) => setPersonName(event.target.value)}
-                  required
-                />
-              </label>
+              <PersonNameFields
+                values={personName}
+                onChange={(field, value) => setPersonName((current) => ({ ...current, [field]: value }))}
+              />
             )}
           </>
         ) : (
@@ -210,7 +231,7 @@ function ModifyModal({ groups, people, onClose }) {
                   setSelectedGroupId(event.target.value)
                   setGroupName(group?.groupName ?? '')
                   setSelectedMemberId('')
-                  setMemberName('')
+                  setMemberName({ firstName: '', middleName: '', surname: '' })
                   setDraftMemberIds(group?.memberIds ?? [])
                 }}
               >
@@ -238,12 +259,16 @@ function ModifyModal({ groups, people, onClose }) {
                     onChange={(event) => {
                       const member = people.find((item) => item.id === event.target.value)
                       setSelectedMemberId(event.target.value)
-                      setMemberName(member?.name ?? '')
+                      setMemberName({
+                        firstName: member?.firstName ?? '',
+                        middleName: member?.middleName ?? '',
+                        surname: member?.surname ?? '',
+                      })
                     }}
                   >
                     <option value="">Select a member</option>
                     {people.map((person) => (
-                      <option key={person.id} value={person.id}>{person.name}</option>
+                      <option key={person.id} value={person.id}>{getFullName(person)}</option>
                     ))}
                   </select>
                 </label>
@@ -256,15 +281,10 @@ function ModifyModal({ groups, people, onClose }) {
                 </button>
                 <p>Members: {draftMembers.join(', ') || '--'}</p>
                 {selectedMember && (
-                  <label>
-                    Member Name
-                    <input
-                      type="text"
-                      value={memberName}
-                      onChange={(event) => setMemberName(event.target.value)}
-                      required
-                    />
-                  </label>
+                  <PersonNameFields
+                    values={memberName}
+                    onChange={(field, value) => setMemberName((current) => ({ ...current, [field]: value }))}
+                  />
                 )}
               </>
             )}
@@ -345,7 +365,7 @@ function DeleteModal({ groups, people, onClose }) {
             >
               <option value="">Select a person</option>
               {people.map((person) => (
-                <option key={person.id} value={person.id}>{person.name}</option>
+                <option key={person.id} value={person.id}>{getFullName(person)}</option>
               ))}
             </select>
           </label>
@@ -377,7 +397,7 @@ function DeleteModal({ groups, people, onClose }) {
                   {people
                     .filter((person) => selectedGroup.memberIds.includes(person.id))
                     .map((person) => (
-                      <option key={person.id} value={person.id}>{person.name}</option>
+                      <option key={person.id} value={person.id}>{getFullName(person)}</option>
                     ))}
                 </select>
               </label>
@@ -394,8 +414,42 @@ function DeleteModal({ groups, people, onClose }) {
   )
 }
 
+function PersonNameFields({ values, onChange }) {
+  return (
+    <>
+      <label>
+        First Name
+        <input
+          type="text"
+          value={values.firstName}
+          onChange={(event) => onChange('firstName', event.target.value)}
+          required
+        />
+      </label>
+      <label>
+        Middle Name
+        <input
+          type="text"
+          value={values.middleName}
+          onChange={(event) => onChange('middleName', event.target.value)}
+        />
+      </label>
+      <label>
+        Surname
+        <input
+          type="text"
+          value={values.surname}
+          onChange={(event) => onChange('surname', event.target.value)}
+          required
+        />
+      </label>
+    </>
+  )
+}
+
 function PersonOrGroupModal({ mode, type, setType, people, onClose }) {
   const [name, setName] = useState('')
+  const [personName, setPersonName] = useState({ firstName: '', middleName: '', surname: '' })
   const [selectedMemberIds, setSelectedMemberIds] = useState([])
 
   function toggleMember(id) {
@@ -439,15 +493,22 @@ function PersonOrGroupModal({ mode, type, setType, people, onClose }) {
           </div>
         )}
 
-        <label>
-          {type === 'group' ? 'Group Name' : 'Person Name'}
-          <input
-            type="text"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            required
+        {type === 'group' ? (
+          <label>
+            Group Name
+            <input
+              type="text"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              required
+            />
+          </label>
+        ) : (
+          <PersonNameFields
+            values={personName}
+            onChange={(field, value) => setPersonName((current) => ({ ...current, [field]: value }))}
           />
-        </label>
+        )}
 
         {type === 'group' && (
           <div>
@@ -459,7 +520,7 @@ function PersonOrGroupModal({ mode, type, setType, people, onClose }) {
                   checked={selectedMemberIds.includes(person.id)}
                   onChange={() => toggleMember(person.id)}
                 />
-                {person.name}
+                {getFullName(person)}
               </label>
             ))}
           </div>

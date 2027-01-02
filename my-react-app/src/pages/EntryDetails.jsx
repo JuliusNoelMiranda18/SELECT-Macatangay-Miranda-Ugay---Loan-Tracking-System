@@ -189,50 +189,81 @@ function InstallmentExtraDetails({ entry }) {
   const paymentProgress = hasPaymentProgress
     ? Math.min(100, Math.max(0, ((borrowedAmount - remainingAmount) / borrowedAmount) * 100))
     : null
+  const termDetails = Array.isArray(entry.termDetails) && entry.termDetails.length > 0
+    ? entry.termDetails
+    : [null, null]
 
   return ( // Needed information
-    <section>
-      <h2>Installment Details</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Installment Status</th>
-            <th>Start Date</th>
-            <th>Payment Frequency</th>
-            <th>Payment Day</th>
-            <th>Payment Terms</th>
-            <th>Payment Amount per Term</th>
-            <th>Notes</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>{entry.installmentStatus ?? '--'}</td>
-            <td>{entry.startDate ?? '--'}</td>
-            <td>{entry.paymentFrequency ?? '--'}</td>
-            <td>{entry.paymentDay ?? '--'}</td>
-            <td>{entry.paymentTerms ?? '--'}</td>
-            <td>{entry.paymentAmountPerTerm ?? '--'}</td>
-            <td>{entry.installmentNotes ?? '--'}</td>
-          </tr>
-        </tbody>
-      </table>
-      <div className="payment-progress">
-        <div className="payment-progress-heading">
-          <span>Payment Progress</span>
-          <span>
-            {paymentProgress === null ? 'Unavailable' : `${Math.round(paymentProgress)}% paid`}
-          </span>
+    <>
+      <section>
+        <h2>Installment Details</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Installment Status</th>
+              <th>Start Date</th>
+              <th>Payment Frequency</th>
+              <th>Payment Day</th>
+              <th>Payment Terms</th>
+              <th>Payment Amount per Term</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>{entry.installmentStatus ?? '--'}</td>
+              <td>{entry.startDate ?? '--'}</td>
+              <td>{entry.paymentFrequency ?? '--'}</td>
+              <td>{entry.paymentDay ?? '--'}</td>
+              <td>{entry.paymentTerms ?? '--'}</td>
+              <td>{entry.paymentAmountPerTerm ?? '--'}</td>
+              <td>{entry.installmentNotes ?? '--'}</td>
+            </tr>
+          </tbody>
+        </table>
+        <div className="payment-progress">
+          <div className="payment-progress-heading">
+            <span>Payment Progress</span>
+            <span>
+              {paymentProgress === null ? '--' : `${Math.round(paymentProgress)}% paid`}
+            </span>
+          </div>
+          {paymentProgress !== null && (
+            <progress max="100" value={paymentProgress} />
+          )}
         </div>
-        {paymentProgress !== null && (
-          <progress max="100" value={paymentProgress} />
-        )}
-      </div>
-    </section>
+      </section>
+      <section>
+        <h2>Term Details</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Term Number</th>
+              <th>Due Date</th>
+              <th>Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {termDetails.map((term, index) => (
+              <tr key={term?.id ?? index}>
+                <td>{term?.termNumber ?? '--'}</td>
+                <td>{term?.dueDate ?? '--'}</td>
+                <td>{term?.amount ?? '--'}</td>
+                <td>{term?.status ?? '--'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+    </>
   )
 }
 
 function GroupExtraDetails({ entry }) {
+  const paymentAllocations = entry.paymentAllocations ?? []
+  const allocationRows = paymentAllocations.length > 0 ? paymentAllocations : [null]
+
   return (
     <section>
       <h2>Payment Allocation</h2>
@@ -249,7 +280,7 @@ function GroupExtraDetails({ entry }) {
             </tr>
           </thead>
           <tbody>
-            {(entry.paymentAllocations ?? []).map((allocation, index) => (
+            {allocationRows.map((allocation, index) => (
               <tr key={allocation?.id ?? index}>
                 <td>{allocation?.member ?? '--'}</td>
                 <td>{allocation?.description ?? '--'}</td>
@@ -343,6 +374,8 @@ function PaymentDetails({ payments, transactionType, onAddPayment }) {
       isGroupTransaction = false
     }
 
+  const paymentRows = payments?.length > 0 ? payments : [null]
+
   return (
     <section>
       <h2>Payment Details</h2>
@@ -358,7 +391,7 @@ function PaymentDetails({ payments, transactionType, onAddPayment }) {
             </tr>
           </thead>
           <tbody>
-            {payments.map((payment, index) => (
+            {paymentRows.map((payment, index) => (
               <tr key={payment?.id ?? index}> 
                 <td>{payment?.paymentDate ?? '--'}</td>
                 <td>{payment?.paymentAmount ?? '--'}</td>
