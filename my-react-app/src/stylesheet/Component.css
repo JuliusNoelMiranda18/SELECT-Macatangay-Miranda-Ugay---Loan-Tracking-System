@@ -1,0 +1,122 @@
+.navigation {
+  position: fixed;
+  z-index: 10;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 1rem;
+  box-sizing: border-box;
+  padding: 0.85rem clamp(1rem, 4vw, 4rem);
+  background: rgba(0, 0, 0, 0.68);
+  backdrop-filter: blur(8px);
+}
+
+.navigation-link {
+  display: inline-block;
+  padding: 0.75em 1.25em;
+  border: 4px solid #000;
+  background: #fff;
+  box-shadow: 8px 8px 0 #000;
+  color: #000;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.08rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-align: center;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+.navigation-link.active {
+  background: #ff3e00;
+  color: #fff;
+}
+
+#root:has(.navigation):not(:has(.page-hero)) {
+  padding-top: 5.25rem;
+}
+
+.navigation-link:hover {
+  transform: translate(-4px, -4px);
+  box-shadow: 12px 12px 0 #000;
+}
+
+.navigation-link:focus-visible {
+  outline: 3px solid #ff3e00;
+  outline-offset: 4px;
+}
+
+.scrolling-banner {
+  overflow: hidden;
+  padding: 1.2rem 0;
+  border-bottom: 4px solid var(--home-ink, #000);
+  background: var(--home-ink, #000);
+  color: var(--home-base, #fff);
+}
+
+.scrolling-banner-grid {
+  display: flex;
+  width: max-content;
+  animation: scrolling-banner-loop 24s linear infinite;
+}
+
+.scrolling-banner-item {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 2rem;
+  padding-right: 2rem;
+  white-space: nowrap;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(1.4rem, 2.5vw, 2.5rem);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.scrolling-banner-action {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 2rem;
+}
+
+.scrolling-banner-item i {
+  flex: 0 0 12px;
+  width: 12px;
+  height: 12px;
+  background: var(--home-accent, #ff3e00);
+}
+
+@keyframes scrolling-banner-loop {
+  to { transform: translateX(-25%); }
+}
+
+@media (max-width: 640px) {
+  .navigation {
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 0.75rem 1rem;
+  }
+
+  #root:has(.navigation):not(:has(.page-hero)) {
+    padding-top: 7rem;
+  }
+
+  .navigation-link {
+    padding: 0.65em 0.8em;
+    font-size: 0.9rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navigation-link {
+    transition: none;
+  }
+
+  .scrolling-banner-grid {
+    animation: none;
+  }
+}
