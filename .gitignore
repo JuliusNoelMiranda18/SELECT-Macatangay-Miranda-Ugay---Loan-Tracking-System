@@ -1,0 +1,15 @@
+# Operating system files
+.DS_Store
+
+# IDE and local environment files
+.idea/
+.env
+
+# Diagram editor backup files
+.bkp
+.dtmp
+*.bkp
+*.dtmp
+
+# Maven build output
+backend/target/
